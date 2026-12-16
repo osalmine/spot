@@ -22,12 +22,12 @@ Upload `skills/spot-coach` as a skill in Claude (Settings → Capabilities → S
 ### 3. Deploy the Spot MCP server (optional, adds memory)
 
 ```bash
+pnpm install   # Node 26 + pnpm 12, from the repo root
 cd server
-npm install
 
 # KV namespaces: paste the ids into wrangler.jsonc
-npx wrangler kv namespace create OAUTH_KV
-npx wrangler kv namespace create SPOT_KV
+pnpm exec wrangler kv namespace create OAUTH_KV
+pnpm exec wrangler kv namespace create SPOT_KV
 ```
 
 Create a [GitHub OAuth App](https://github.com/settings/applications/new):
@@ -39,10 +39,10 @@ Then in `wrangler.jsonc` set:
 - `ALLOWED_GITHUB_IDS` to your numeric GitHub id (`gh api user --jq .id`)
 
 ```bash
-npx wrangler secret put GITHUB_CLIENT_ID
-npx wrangler secret put GITHUB_CLIENT_SECRET
-npx wrangler secret put COOKIE_ENCRYPTION_KEY   # openssl rand -hex 32
-npm run deploy
+pnpm exec wrangler secret put GITHUB_CLIENT_ID
+pnpm exec wrangler secret put GITHUB_CLIENT_SECRET
+pnpm exec wrangler secret put COOKIE_ENCRYPTION_KEY   # openssl rand -hex 32
+pnpm run deploy
 ```
 
 Add `https://spot-mcp.<your-subdomain>.workers.dev/mcp` as a custom connector in Claude and sign in with GitHub.
@@ -52,10 +52,10 @@ Add `https://spot-mcp.<your-subdomain>.workers.dev/mcp` as a custom connector in
 ```bash
 cd server
 cp .dev.vars.example .dev.vars   # fill in a GitHub OAuth app with callback http://localhost:8788/callback
-npm run dev
+pnpm dev
 npx @modelcontextprotocol/inspector   # connect to http://localhost:8788/mcp
 ```
 
 ```bash
-npm run typecheck && npm test
+pnpm typecheck && pnpm test
 ```

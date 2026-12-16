@@ -16,22 +16,25 @@ Oura's API & MCP Agreement (since June 2026, §4(d)) only lets LLMs access Oura 
 
 ## Commands
 
-All from `server/`:
+Node 26 (`.nvmrc`) and pnpm 12 (pinned via `packageManager`, use corepack or install that version). The repo is a pnpm workspace with `server` as its only package; the lockfile is at the root.
 
 ```bash
-npm install
-npm run typecheck                 # tsc --noEmit
-npm test                          # vitest run
-npx vitest run test/store.test.ts # one file
-npx vitest run -t "fails closed"  # one test by name
-npm run dev                       # wrangler dev on :8788, needs .dev.vars (see .dev.vars.example)
-npm run cf-typegen                # regenerate worker-configuration.d.ts after editing wrangler.jsonc
-npx wrangler deploy --dry-run --outdir /tmp/spotbuild   # check the bundle without deploying
+pnpm install                       # from the repo root
+pnpm typecheck && pnpm test        # from the root, runs in every package
+
+# from server/
+pnpm test test/store.test.ts       # one file
+pnpm test -t "fails closed"        # one test by name
+pnpm dev                           # wrangler dev on :8788, needs .dev.vars (see .dev.vars.example)
+pnpm cf-typegen                    # regenerate worker-configuration.d.ts after editing wrangler.jsonc
+pnpm exec wrangler deploy --dry-run --outdir /tmp/spotbuild   # check the bundle without deploying
 ```
 
-Run `cf-typegen` as `npx wrangler types --strict-vars=false`. Otherwise empty vars like `ALLOWED_GITHUB_IDS: ""` get typed as the literal `""`.
+`cf-typegen` must run `wrangler types --strict-vars=false`. Otherwise empty vars like `ALLOWED_GITHUB_IDS: ""` get typed as the literal `""`.
 
-CI (`.github/workflows/server.yml`) runs `npm ci`, typecheck and tests. `@types/node` is pinned as a devDependency on purpose: without it, wrangler's transitive `@types/node@^18` clashes with vitest's peer range and `npm ci` rejects the lockfile.
+CI (`.github/workflows/server.yml`) runs `pnpm install --frozen-lockfile`, typecheck and tests.
+
+`pnpm-workspace.yaml` holds pnpm 12's supply-chain settings. `allowBuilds` approves install scripts only for `esbuild` and `workerd`, which wrangler needs. `permissions` denies agent-skill installs from `@cloudflare/workers-oauth-provider`. `minimumReleaseAgeExclude` was added by pnpm for packages newer than its minimum release age. When a new dependency needs a build script, approve it with `pnpm approve-builds <pkg>` instead of turning the checks off.
 
 ## Server architecture
 
@@ -49,6 +52,7 @@ Auth model:
 Storage (`src/store/`):
 - There are two KV namespaces. `OAUTH_KV` is owned by the OAuth library, which stores only token hashes and encrypted props. `SPOT_KV` holds Spot data, keyed `spot:{githubId}:profile` and `spot:{githubId}:log:{YYYY-MM-DD}`. Every key is scoped per user even though the deployment is single-user.
 - `SpotStore` takes a `KVLike` interface and an injectable `now()` so tests run on plain vitest with an in-memory fake. There's no workers pool.
+- Don't enable Zod's AOT compile (`zod/compile` / `z.compile`). It uses `new Function`, which Workers block ("Code generation from strings disallowed"), so it silently falls back to the normal parser.
 - `schemas.ts` (zod 4) is the single source for both storage validation and MCP tool input schemas. `update_profile` replaces each top-level field but merges `preferences` key by key. `log_plan` keeps one entry per date, and a second call replaces it.
 - Real secrets (`GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `COOKIE_ENCRYPTION_KEY`) go in `wrangler secret` or `.dev.vars`, never in KV or `wrangler.jsonc`.
 
