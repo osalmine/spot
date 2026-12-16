@@ -30,7 +30,7 @@ pnpm cf-typegen                    # regenerate worker-configuration.d.ts after 
 pnpm exec wrangler deploy --dry-run --outdir /tmp/spotbuild   # check the bundle without deploying
 ```
 
-`cf-typegen` must run `wrangler types --strict-vars=false`. Otherwise empty vars like `ALLOWED_GITHUB_IDS: ""` get typed as the literal `""`.
+`cf-typegen` passes `--strict-vars=false`; without it, empty vars like `ALLOWED_GITHUB_IDS: ""` get typed as the literal `""`.
 
 CI (`.github/workflows/server.yml`) runs `pnpm install --frozen-lockfile`, typecheck and tests.
 
