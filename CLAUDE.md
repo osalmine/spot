@@ -62,6 +62,10 @@ Storage (`src/store/`):
 
 Jefit weights are always pounds. On a Jefit Adaptive Plan, don't hand-write deloads or phases, and don't call `set_training_goal` without asking first because it restarts the plan from week 1. Keep `SKILL.md` consistent with these rules if you edit it.
 
+## Plugins
+
+`.claude/settings.json` enables `pstack@cursor-plugins` (Cursor's agent workflow plugin) for local sessions. Its skills use Cursor tool names; map them with `docs/harness/claude-code.md` inside the plugin. Anthropic-hosted cloud sessions ignore repo-declared marketplaces, so there the plugin comes from the user's claude.ai account instead.
+
 ## Roadmap context
 
 The roadmap (in `docs/architecture.md`) runs in three phases. Phase 0 is the skill alone. Phase 1 is this MCP server. Phase 2 adds D1 history, a cron daily brief, and later Claude Managed Agents and turbopuffer. Stay on free tiers.
