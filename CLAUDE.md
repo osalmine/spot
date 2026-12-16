@@ -7,6 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 A personal trainer agent: Claude plans workouts from Jefit (training history), Oura (recovery) and your goals. It's built for one user but meant to be open-sourceable later, so keep it generic.
 
 Two parts:
+
 - `skills/spot-coach/SKILL.md`: the coaching logic as a Claude skill. It's prose, not code, and decides how readiness maps to a `push` / `normal` / `easy` / `rest` call.
 - `server/`: a remote MCP server on Cloudflare Workers (TypeScript). Currently a skeleton: GitHub-allowlisted OAuth and one `whoami` tool. What Spot stores (goals, decisions, coaching log) is still being designed; until then that context lives in the Claude project.
 
@@ -20,7 +21,9 @@ Node 26.15.0 (`.nvmrc`, enforced by `engines` + `engineStrict`) and pnpm 12 (pin
 
 ```bash
 pnpm install                       # from the repo root
-pnpm typecheck && pnpm test        # from the root, runs in every package
+pnpm check                         # fmt:check + lint + typecheck + test, what CI runs
+pnpm fmt                           # oxfmt, writes in place
+pnpm lint                          # oxlint, type-aware via tsrs
 
 # from server/
 pnpm test test/allowlist.test.ts   # one file
@@ -32,28 +35,33 @@ pnpm exec wrangler deploy --dry-run --outdir /tmp/spotbuild   # check the bundle
 
 `cf-typegen` passes `--strict-vars=false`; without it, empty vars like `ALLOWED_GITHUB_IDS: ""` get typed as the literal `""`.
 
-CI (`.github/workflows/server.yml`) runs `pnpm install --frozen-lockfile`, typecheck and tests.
+CI (`.github/workflows/server.yml`) runs `pnpm install --frozen-lockfile`, then format check, lint, typecheck and tests.
+
+Formatting is oxfmt with default settings (`.oxfmtrc.json` at the root). Linting is oxlint (`server/.oxlintrc.json`): every category is on as an error, with type-aware rules and type checking through the `tsrs` backend (a Rust port of TS 7; oxlint picks it up automatically when installed). The `rules` block only turns off rules that contradict each other or fight normal Workers code. Never add `oxlint-disable` comments or switch rules off to get green; fix the code. Zod schemas validate anything untyped (JSON bodies, decoded state, auth props) instead of `as` casts, which `no-unsafe-type-assertion` rejects.
 
 `pnpm-workspace.yaml` holds pnpm 12's supply-chain settings. `allowBuilds` approves install scripts only for `esbuild` and `workerd`, which wrangler needs. `permissions` denies agent-skill installs from `@cloudflare/workers-oauth-provider`. pnpm's minimum release age (24h) is enforced with no exceptions: never add `minimumReleaseAgeExclude`. If a version is too new, pin to an older one. Dependencies are pinned to exact versions (no `^` or `~`); `saveExact: true` makes `pnpm add` do that automatically. When a new dependency needs a build script, approve it with `pnpm approve-builds <pkg>` instead of turning the checks off.
 
 `server/tsconfig.json` is deliberately as strict as TypeScript gets: `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`, `noPropertyAccessFromIndexSignature`, `erasableSyntaxOnly` (no enums, namespaces or constructor parameter properties), `verbatimModuleSyntax` (use `import type`), and no unused locals or params. Fix the code instead of loosening a flag or casting around it.
 
-Don't write code comments in our own source. Put the why in names, types, tests, commit messages or this file. The only exceptions are license attribution headers, and the vendored `src/auth/workers-oauth-utils.ts` and `src/auth/upstream.ts`, which keep Cloudflare's original comments.
+Don't write code comments in our own source. Put the why in names, types, tests, commit messages or this file. The only exceptions are license attribution headers, and the vendored `src/auth/workers-oauth-utils.ts` and `src/auth/upstream.ts`, which keep Cloudflare's original code style and comments and are excluded from oxfmt and oxlint (still typechecked).
 
 ## Server architecture
 
 Request flow in `server/src/index.ts`: `OAuthProvider` from `@cloudflare/workers-oauth-provider` wraps everything.
+
 - `/authorize`, `/callback` and `/` go to the Hono app in `src/auth/github-handler.ts` (`defaultHandler`).
 - `/register` and `/token` are handled by the provider itself.
 - `/mcp` reaches `apiHandler` only with a valid token. It's a stateless `createMcpHandler` from `agents/mcp/server` that builds a fresh `McpServer` per request from `src/mcp/server.ts`.
 
 Auth model:
+
 - GitHub is the upstream identity. In `/callback`, the numeric GitHub user id is checked against `ALLOWED_GITHUB_IDS` (`src/auth/allowlist.ts`) **before** `completeAuthorization`. An empty allowlist lets nobody in. Use numeric ids, not logins, because logins can be re-registered.
 - The grant's props are only `{ githubId, login }` (`src/auth/props.ts`). The GitHub access token is thrown away on purpose.
 - Tokens are bound to `MCP_RESOURCE` (`resourceMetadata`), which must match the deployed `/mcp` URL.
 - `src/auth/workers-oauth-utils.ts` and `src/auth/upstream.ts` are adapted from Cloudflare's MIT `remote-mcp-github-oauth` demo, covering CSRF, state binding and the approval dialog. Keep their attribution headers.
 
 Storage: only `OAUTH_KV`, owned by the OAuth library, which stores token hashes and encrypted props.
+
 - Don't enable Zod's AOT compile (`zod/compile` / `z.compile`). It uses `new Function`, which Workers block ("Code generation from strings disallowed"), so it silently falls back to the normal parser.
 - Real secrets (`GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `COOKIE_ENCRYPTION_KEY`) go in `wrangler secret` or `.dev.vars`, never in KV or `wrangler.jsonc`.
 

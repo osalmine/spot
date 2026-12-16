@@ -1,25 +1,28 @@
 {
-	"$schema": "node_modules/wrangler/config-schema.json",
-	"name": "spot-mcp",
-	"main": "src/index.ts",
-	"compatibility_date": "2026-12-01",
-	"compatibility_flags": ["nodejs_compat"],
-	"vars": {
-		// The URL MCP clients connect to. Every token is bound to it.
-		// Set it to https://spot-mcp.<your-subdomain>.workers.dev/mcp before deploying.
-		"MCP_RESOURCE": "http://localhost:8788/mcp",
-		// Comma-separated numeric GitHub user ids allowed to sign in.
-		// Find yours with: gh api user --jq .id
-		// Empty = nobody gets in (fail closed).
-		"ALLOWED_GITHUB_IDS": ""
-	},
-	"kv_namespaces": [
-		// OAuth grants, tokens and client registrations (managed by workers-oauth-provider).
-		{ "binding": "OAUTH_KV", "id": "<create with: pnpm exec wrangler kv namespace create OAUTH_KV>" }
-	],
-	"observability": { "enabled": true },
-	"dev": { "port": 8788 },
-	"secrets": {
-		"required": ["GITHUB_CLIENT_ID", "GITHUB_CLIENT_SECRET", "COOKIE_ENCRYPTION_KEY"]
-	}
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "spot-mcp",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "vars": {
+    // The URL MCP clients connect to. Every token is bound to it.
+    // Set it to https://spot-mcp.<your-subdomain>.workers.dev/mcp before deploying.
+    "MCP_RESOURCE": "http://localhost:8788/mcp",
+    // Comma-separated numeric GitHub user ids allowed to sign in.
+    // Find yours with: gh api user --jq .id
+    // Empty = nobody gets in (fail closed).
+    "ALLOWED_GITHUB_IDS": "",
+  },
+  "kv_namespaces": [
+    // OAuth grants, tokens and client registrations (managed by workers-oauth-provider).
+    {
+      "binding": "OAUTH_KV",
+      "id": "<create with: pnpm exec wrangler kv namespace create OAUTH_KV>",
+    },
+  ],
+  "observability": { "enabled": true },
+  "dev": { "port": 8788 },
+  "secrets": {
+    "required": ["GITHUB_CLIENT_ID", "GITHUB_CLIENT_SECRET", "COOKIE_ENCRYPTION_KEY"],
+  },
 }

@@ -30,10 +30,12 @@ pnpm exec wrangler kv namespace create OAUTH_KV
 ```
 
 Create a [GitHub OAuth App](https://github.com/settings/applications/new):
+
 - Homepage URL: `https://spot-mcp.<your-subdomain>.workers.dev`
 - Callback URL: `https://spot-mcp.<your-subdomain>.workers.dev/callback`
 
 Then in `wrangler.jsonc` set:
+
 - `MCP_RESOURCE` to `https://spot-mcp.<your-subdomain>.workers.dev/mcp`
 - `ALLOWED_GITHUB_IDS` to your numeric GitHub id (`gh api user --jq .id`)
 

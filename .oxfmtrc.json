@@ -1,0 +1,9 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "ignorePatterns": [
+    "pnpm-lock.yaml",
+    "server/worker-configuration.d.ts",
+    "server/src/auth/workers-oauth-utils.ts",
+    "server/src/auth/upstream.ts"
+  ]
+}

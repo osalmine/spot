@@ -34,6 +34,7 @@ The [Oura API & MCP Agreement](https://cloud.ouraring.com/legal/api-agreement) (
 Cloudflare Workers free plan: 100k requests/day, KV for the OAuth grants, no cold-start pausing, and a purpose-built OAuth library for MCP.
 
 Considered:
+
 - **Supabase Edge Functions:** fine, but free projects pause after a week idle and Postgres isn't needed yet.
 - **Vercel (`mcp-handler`) / Deno Deploy:** workable, less auth built in.
 

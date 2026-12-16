@@ -5,7 +5,7 @@ allowBuilds:
   esbuild: true
   workerd: true
 permissions:
-  '@cloudflare/workers-oauth-provider':
+  "@cloudflare/workers-oauth-provider":
     skills: false
 engineStrict: true
 saveExact: true
