@@ -6,7 +6,6 @@ import {
 	ProfileSchema,
 } from "./schemas";
 
-/** The slice of KVNamespace Spot uses, so tests can pass an in-memory fake. */
 export interface KVLike {
 	get(key: string): Promise<string | null>;
 	put(key: string, value: string): Promise<void>;
@@ -43,7 +42,6 @@ export class SpotStore {
 		return ProfileSchema.parse(raw ? JSON.parse(raw) : {});
 	}
 
-	/** Shallow merge: each top-level field you send replaces the stored one. */
 	async updateProfile(patch: ProfilePatch): Promise<Profile> {
 		const current = await this.getProfile();
 		const next = ProfileSchema.parse({
@@ -56,14 +54,12 @@ export class SpotStore {
 		return next;
 	}
 
-	/** One entry per date; logging the same date again replaces it. */
 	async logPlan(entry: Omit<CoachingLogEntry, "createdAt">): Promise<CoachingLogEntry> {
 		const full = CoachingLogEntrySchema.parse({ ...entry, createdAt: this.now().toISOString() });
 		await this.kv.put(`${this.logPrefix()}${full.date}`, JSON.stringify(full));
 		return full;
 	}
 
-	/** Entries from the last `days` days (inclusive of today), newest first. */
 	async recentLog(days: number): Promise<CoachingLogEntry[]> {
 		const window = Math.min(Math.max(1, Math.floor(days)), MAX_LOG_DAYS);
 		const since = new Date(this.now());

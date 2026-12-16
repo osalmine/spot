@@ -1,5 +1,4 @@
 // Adapted from cloudflare/ai demos/remote-mcp-github-oauth (MIT, Copyright (c) 2025 Cloudflare, Inc.)
-// Changes: GitHub user-id allowlist, no upstream token kept in props, Spot branding.
 import { env } from "cloudflare:workers";
 import type { AuthRequest, OAuthHelpers } from "@cloudflare/workers-oauth-provider";
 import { Hono } from "hono";
@@ -104,7 +103,6 @@ async function redirectToGithub(
 			location: getUpstreamAuthorizeUrl({
 				client_id: env.GITHUB_CLIENT_ID,
 				redirect_uri: new URL("/callback", request.url).href,
-				// Only needs to identify the user.
 				scope: "read:user",
 				state: stateToken,
 				upstream_url: "https://github.com/login/oauth/authorize",
@@ -114,11 +112,6 @@ async function redirectToGithub(
 	});
 }
 
-/**
- * GitHub redirects here. We validate state (KV + session cookie), exchange the code,
- * look up who signed in, and refuse anyone not on the allowlist before any Spot
- * token is issued.
- */
 app.get("/callback", async (c) => {
 	let oauthReqInfo: AuthRequest;
 	let clearSessionCookie: string;

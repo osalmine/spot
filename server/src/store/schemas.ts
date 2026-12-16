@@ -1,10 +1,5 @@
 import { z } from "zod";
 
-/**
- * What Spot knows that neither Jefit nor Oura does: your longer-term intent and
- * the coaching decisions made along the way. No Oura data is stored here.
- */
-
 export const TargetSchema = z.object({
 	lift: z.string().min(1).describe("Exercise name, e.g. 'Bench press'"),
 	target: z.string().min(1).describe("Free-form target, e.g. '100 kg x 1' or '5 strict pull-ups'"),

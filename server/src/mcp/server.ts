@@ -7,11 +7,6 @@ const json = (value: unknown) => ({
 	content: [{ type: "text" as const, text: JSON.stringify(value, null, 2) }],
 });
 
-/**
- * Spot's tools. Workout data comes from the Jefit MCP and recovery data from
- * Oura's official MCP, both connected to Claude directly. Spot only holds the
- * things neither app has: long-term intent and the coaching log.
- */
 export function createSpotServer(store: SpotStore): McpServer {
 	const server = new McpServer({ name: "spot", version: "0.1.0" });
 

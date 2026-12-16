@@ -38,6 +38,8 @@ CI (`.github/workflows/server.yml`) runs `pnpm install --frozen-lockfile`, typec
 
 `server/tsconfig.json` is deliberately as strict as TypeScript gets: `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`, `noPropertyAccessFromIndexSignature`, `erasableSyntaxOnly` (no enums, namespaces or constructor parameter properties), `verbatimModuleSyntax` (use `import type`), and no unused locals or params. Fix the code instead of loosening a flag or casting around it.
 
+Don't write code comments in our own source. Put the why in names, types, tests, commit messages or this file. The only exceptions are license attribution headers, and the vendored `src/auth/workers-oauth-utils.ts` and `src/auth/upstream.ts`, which keep Cloudflare's original comments.
+
 ## Server architecture
 
 Request flow in `server/src/index.ts`: `OAuthProvider` from `@cloudflare/workers-oauth-provider` wraps everything.
