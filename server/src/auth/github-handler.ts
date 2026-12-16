@@ -1,7 +1,9 @@
 // Adapted from cloudflare/ai demos/remote-mcp-github-oauth (MIT, Copyright (c) 2025 Cloudflare, Inc.)
-import { env } from "cloudflare:workers";
+
 import type { AuthRequest, OAuthHelpers } from "@cloudflare/workers-oauth-provider";
+import { env } from "cloudflare:workers";
 import { Hono } from "hono";
+
 import { isAllowed, parseAllowlist } from "./allowlist";
 import type { Props } from "./props";
 import { ApprovalStateSchema, GitHubUserSchema } from "./schemas";

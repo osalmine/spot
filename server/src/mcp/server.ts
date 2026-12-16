@@ -1,4 +1,5 @@
 import { McpServer } from "@modelcontextprotocol/server";
+
 import type { Props } from "../auth/props";
 
 export function createSpotServer(props: Props): McpServer {

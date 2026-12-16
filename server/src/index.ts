@@ -1,6 +1,7 @@
-import { env } from "cloudflare:workers";
 import { OAuthProvider } from "@cloudflare/workers-oauth-provider";
 import { createMcpHandler, getMcpAuthContext } from "agents/mcp/server";
+import { env } from "cloudflare:workers";
+
 import { GitHubHandler } from "./auth/github-handler";
 import { PropsSchema } from "./auth/props";
 import { createSpotServer } from "./mcp/server";
