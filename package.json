@@ -7,9 +7,11 @@
     "test": "pnpm -r test",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
-    "check": "pnpm fmt:check && pnpm lint && pnpm typecheck && pnpm test"
+    "check": "pnpm fmt:check && pnpm lint && pnpm typecheck && pnpm test",
+    "prepare": "lefthook install"
   },
   "devDependencies": {
+    "lefthook": "2.3.3",
     "oxfmt": "0.83.0"
   },
   "engines": {

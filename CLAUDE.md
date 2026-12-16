@@ -45,6 +45,8 @@ Formatting is oxfmt with default settings (`.oxfmtrc.json` at the root). Linting
 
 Don't write code comments in our own source. Put the why in names, types, tests, commit messages or this file. The only exceptions are license attribution headers, and the vendored `src/auth/workers-oauth-utils.ts` and `src/auth/upstream.ts`, which keep Cloudflare's original code style and comments and are excluded from oxfmt and oxlint (still typechecked).
 
+Git hooks run through lefthook (`lefthook.yml`), installed by the root `prepare` script on `pnpm install`. Pre-commit formats staged files and re-stages them, then runs lint, typecheck and tests, plus lockfile and worker-types drift checks when the relevant files are staged. Pre-push runs `pnpm check`. A Claude Code `PreToolUse` hook (`.claude/hooks/block-hook-bypass.mjs`) blocks `--no-verify`, `git commit -n`, `LEFTHOOK=0`, `core.hooksPath` overrides and `lefthook uninstall`. When a hook fails, fix the cause.
+
 ## Server architecture
 
 Request flow in `server/src/index.ts`: `OAuthProvider` from `@cloudflare/workers-oauth-provider` wraps everything.
