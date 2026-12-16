@@ -10,21 +10,25 @@ import {
 export interface KVLike {
 	get(key: string): Promise<string | null>;
 	put(key: string, value: string): Promise<void>;
-	list(opts: { prefix: string; limit?: number; cursor?: string }): Promise<{
+	list(opts: { prefix: string; cursor: string | null }): Promise<{
 		keys: { name: string }[];
 		list_complete: boolean;
-		cursor?: string;
+		cursor?: string | undefined;
 	}>;
 }
 
 const MAX_LOG_DAYS = 90;
 
 export class SpotStore {
-	constructor(
-		private readonly kv: KVLike,
-		private readonly userId: string,
-		private readonly now: () => Date = () => new Date(),
-	) {}
+	private readonly kv: KVLike;
+	private readonly userId: string;
+	private readonly now: () => Date;
+
+	constructor(kv: KVLike, userId: string, now: () => Date = () => new Date()) {
+		this.kv = kv;
+		this.userId = userId;
+		this.now = now;
+	}
 
 	private profileKey() {
 		return `spot:${this.userId}:profile`;
@@ -67,13 +71,13 @@ export class SpotStore {
 		const sinceDate = since.toISOString().slice(0, 10);
 
 		const keys: string[] = [];
-		let cursor: string | undefined;
+		let cursor: string | null = null;
 		do {
 			const page = await this.kv.list({ prefix: this.logPrefix(), cursor });
 			for (const k of page.keys) {
 				if (k.name.slice(this.logPrefix().length) >= sinceDate) keys.push(k.name);
 			}
-			cursor = page.list_complete ? undefined : page.cursor;
+			cursor = page.list_complete ? null : (page.cursor ?? null);
 		} while (cursor);
 
 		const entries = await Promise.all(keys.map((k) => this.kv.get(k)));
