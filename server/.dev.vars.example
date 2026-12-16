@@ -1,0 +1,5 @@
+GITHUB_CLIENT_ID=
+GITHUB_CLIENT_SECRET=
+COOKIE_ENCRYPTION_KEY=
+# Overrides wrangler.jsonc for local dev. Your numeric GitHub id: gh api user --jq .id
+ALLOWED_GITHUB_IDS=
