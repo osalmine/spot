@@ -4,15 +4,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What Spot is
 
-A personal trainer agent: Claude plans workouts from Jefit (training history), Oura (recovery) and Spot's own store (goals, constraints, coaching log). It's built for one user but meant to be open-sourceable later, so keep it generic.
+A personal trainer agent: Claude plans workouts from Jefit (training history), Oura (recovery) and your goals. It's built for one user but meant to be open-sourceable later, so keep it generic.
 
 Two parts:
 - `skills/spot-coach/SKILL.md`: the coaching logic as a Claude skill. It's prose, not code, and decides how readiness maps to a `push` / `normal` / `easy` / `rest` call.
-- `server/`: a remote MCP server on Cloudflare Workers (TypeScript) that stores the profile and coaching log.
+- `server/`: a remote MCP server on Cloudflare Workers (TypeScript). Currently a skeleton: GitHub-allowlisted OAuth and one `whoami` tool. What Spot stores (goals, decisions, coaching log) is still being designed; until then that context lives in the Claude project.
 
 ## Hard constraint: never call the Oura API
 
-Oura's API & MCP Agreement (since June 2026, §4(d)) only lets LLMs access Oura data through **Oura's own MCP server**. Spot must not proxy, fetch or store Oura data. Claude reads Oura directly from Oura's MCP, and tool descriptions ask Claude to describe recovery in words rather than pass raw metrics to Spot. Jefit is also read by Claude directly through Jefit's MCP. Spot is a coach layer, not a data proxy. See `docs/architecture.md`.
+Oura's API & MCP Agreement (since June 2026, §4(d)) only lets LLMs access Oura data through **Oura's own MCP server**. Spot must not proxy, fetch or store Oura data. Claude reads Oura directly from Oura's MCP, and nothing Spot stores may contain raw Oura metrics. Jefit is also read by Claude directly through Jefit's MCP. Spot is a coach layer, not a data proxy. See `docs/architecture.md`.
 
 ## Commands
 
@@ -23,7 +23,7 @@ pnpm install                       # from the repo root
 pnpm typecheck && pnpm test        # from the root, runs in every package
 
 # from server/
-pnpm test test/store.test.ts       # one file
+pnpm test test/allowlist.test.ts   # one file
 pnpm test -t "fails closed"        # one test by name
 pnpm dev                           # wrangler dev on :8788, needs .dev.vars (see .dev.vars.example)
 pnpm cf-typegen                    # regenerate worker-configuration.d.ts after editing wrangler.jsonc
@@ -53,11 +53,8 @@ Auth model:
 - Tokens are bound to `MCP_RESOURCE` (`resourceMetadata`), which must match the deployed `/mcp` URL.
 - `src/auth/workers-oauth-utils.ts` and `src/auth/upstream.ts` are adapted from Cloudflare's MIT `remote-mcp-github-oauth` demo, covering CSRF, state binding and the approval dialog. Keep their attribution headers.
 
-Storage (`src/store/`):
-- There are two KV namespaces. `OAUTH_KV` is owned by the OAuth library, which stores only token hashes and encrypted props. `SPOT_KV` holds Spot data, keyed `spot:{githubId}:profile` and `spot:{githubId}:log:{YYYY-MM-DD}`. Every key is scoped per user even though the deployment is single-user.
-- `SpotStore` takes a `KVLike` interface and an injectable `now()` so tests run on plain vitest with an in-memory fake. There's no workers pool.
+Storage: only `OAUTH_KV`, owned by the OAuth library, which stores token hashes and encrypted props.
 - Don't enable Zod's AOT compile (`zod/compile` / `z.compile`). It uses `new Function`, which Workers block ("Code generation from strings disallowed"), so it silently falls back to the normal parser.
-- `schemas.ts` (zod 4) is the single source for both storage validation and MCP tool input schemas. `update_profile` replaces each top-level field but merges `preferences` key by key. `log_plan` keeps one entry per date, and a second call replaces it.
 - Real secrets (`GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `COOKIE_ENCRYPTION_KEY`) go in `wrangler secret` or `.dev.vars`, never in KV or `wrangler.jsonc`.
 
 ## Jefit specifics the skill relies on

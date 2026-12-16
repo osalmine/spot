@@ -1,11 +1,11 @@
 # spot
 
-Spot is a personal trainer agent. Claude plans your workouts from your training history ([Jefit](https://www.jefit.com/)), your recovery ([Oura](https://ouraring.com/)) and your long-term goals.
+Spot is a personal trainer agent. Claude plans your workouts from your training history ([Jefit](https://www.jefit.com/)), and your recovery ([Oura](https://ouraring.com/)).
 
 It has two parts:
 
 - **[`skills/spot-coach`](skills/spot-coach/SKILL.md):** the coaching logic as a Claude skill. Works on its own with the Jefit and Oura MCP servers connected.
-- **[`server/`](server/):** the Spot MCP server on Cloudflare Workers. Stores your goals, constraints and a daily coaching log behind a GitHub sign-in that only you can pass.
+- **[`server/`](server/):** the Spot MCP server on Cloudflare Workers, behind a GitHub sign-in that only you can pass. It's a skeleton for now (one `whoami` tool); what it stores is still being designed.
 
 Spot never touches Oura's API: Oura's terms only allow AI access through Oura's own MCP server. See [docs/architecture.md](docs/architecture.md).
 
@@ -19,15 +19,14 @@ Add both as connectors in Claude. Jefit has an official MCP server; for Oura, us
 
 Upload `skills/spot-coach` as a skill in Claude (Settings → Capabilities → Skills), or copy it into `~/.claude/skills/` for Claude Code.
 
-### 3. Deploy the Spot MCP server (optional, adds memory)
+### 3. Deploy the Spot MCP server (optional, skeleton for now)
 
 ```bash
 pnpm install   # Node 26 + pnpm 12, from the repo root
 cd server
 
-# KV namespaces: paste the ids into wrangler.jsonc
+# KV namespace for OAuth grants: paste the id into wrangler.jsonc
 pnpm exec wrangler kv namespace create OAUTH_KV
-pnpm exec wrangler kv namespace create SPOT_KV
 ```
 
 Create a [GitHub OAuth App](https://github.com/settings/applications/new):

@@ -1,61 +1,18 @@
 import { McpServer } from "@modelcontextprotocol/server";
-import { z } from "zod";
-import { ProfilePatchSchema, ReadinessCall } from "../store/schemas";
-import type { SpotStore } from "../store/store";
+import type { Props } from "../auth/props";
 
-const json = (value: unknown) => ({
-	content: [{ type: "text" as const, text: JSON.stringify(value, null, 2) }],
-});
-
-export function createSpotServer(store: SpotStore): McpServer {
+export function createSpotServer(props: Props): McpServer {
 	const server = new McpServer({ name: "spot", version: "0.1.0" });
 
 	server.registerTool(
-		"get_profile",
+		"whoami",
 		{
-			description:
-				"Your long-term training profile: goals, lift targets, constraints (injuries, equipment, schedule) and preferences. Read this before planning a session.",
+			description: "Returns the GitHub account this Spot connection is signed in as.",
 			annotations: { readOnlyHint: true },
 		},
-		async () => json(await store.getProfile()),
-	);
-
-	server.registerTool(
-		"update_profile",
-		{
-			description:
-				"Update the training profile. Each top-level field you send replaces the stored one (send the full goals list, not just the new goal). preferences is merged key by key.",
-			inputSchema: ProfilePatchSchema,
-		},
-		async (patch) => json(await store.updateProfile(patch)),
-	);
-
-	server.registerTool(
-		"log_plan",
-		{
-			description:
-				"Record today's coaching call (push / normal / easy / rest), what was planned and why. One entry per date; logging a date again replaces it. Describe recovery in words, don't paste raw Oura metrics.",
-			inputSchema: z.object({
-				date: z.string().date().describe("Training date, YYYY-MM-DD in the athlete's time zone"),
-				call: ReadinessCall,
-				plan: z.string().min(1).max(4000),
-				rationale: z.string().min(1).max(4000),
-			}),
-		},
-		async (entry) => json(await store.logPlan(entry)),
-	);
-
-	server.registerTool(
-		"get_coaching_log",
-		{
-			description:
-				"Recent coaching calls, newest first. Use it to keep continuity (e.g. don't call 'push' three days running).",
-			inputSchema: z.object({
-				days: z.number().int().min(1).max(90).default(14),
-			}),
-			annotations: { readOnlyHint: true },
-		},
-		async ({ days }) => json(await store.recentLog(days)),
+		async () => ({
+			content: [{ type: "text", text: `Signed in to Spot as ${props.login} (GitHub id ${props.githubId}).` }],
+		}),
 	);
 
 	return server;

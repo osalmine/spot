@@ -15,9 +15,7 @@
 	},
 	"kv_namespaces": [
 		// OAuth grants, tokens and client registrations (managed by workers-oauth-provider).
-		{ "binding": "OAUTH_KV", "id": "<create with: npx wrangler kv namespace create OAUTH_KV>" },
-		// Spot's own data: profile and coaching log.
-		{ "binding": "SPOT_KV", "id": "<create with: npx wrangler kv namespace create SPOT_KV>" }
+		{ "binding": "OAUTH_KV", "id": "<create with: pnpm exec wrangler kv namespace create OAUTH_KV>" }
 	],
 	"observability": { "enabled": true },
 	"dev": { "port": 8788 },

@@ -4,12 +4,11 @@ import { createMcpHandler, getMcpAuthContext } from "agents/mcp/server";
 import { GitHubHandler } from "./auth/github-handler";
 import type { Props } from "./auth/props";
 import { createSpotServer } from "./mcp/server";
-import { SpotStore } from "./store/store";
 
 const mcpHandler = createMcpHandler(() => {
 	const props = getMcpAuthContext()?.props as Props | undefined;
 	if (!props) throw new Error("Missing auth context");
-	return createSpotServer(new SpotStore(env.SPOT_KV, String(props.githubId)));
+	return createSpotServer(props);
 });
 
 const apiHandler = {
