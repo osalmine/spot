@@ -34,7 +34,7 @@ pnpm exec wrangler deploy --dry-run --outdir /tmp/spotbuild   # check the bundle
 
 CI (`.github/workflows/server.yml`) runs `pnpm install --frozen-lockfile`, typecheck and tests.
 
-`pnpm-workspace.yaml` holds pnpm 12's supply-chain settings. `allowBuilds` approves install scripts only for `esbuild` and `workerd`, which wrangler needs. `permissions` denies agent-skill installs from `@cloudflare/workers-oauth-provider`. `minimumReleaseAgeExclude` was added by pnpm for packages newer than its minimum release age. When a new dependency needs a build script, approve it with `pnpm approve-builds <pkg>` instead of turning the checks off.
+`pnpm-workspace.yaml` holds pnpm 12's supply-chain settings. `allowBuilds` approves install scripts only for `esbuild` and `workerd`, which wrangler needs. `permissions` denies agent-skill installs from `@cloudflare/workers-oauth-provider`. pnpm's minimum release age (24h) is enforced with no exceptions: never add `minimumReleaseAgeExclude`. If a version is too new, pin to an older one. When a new dependency needs a build script, approve it with `pnpm approve-builds <pkg>` instead of turning the checks off.
 
 `server/tsconfig.json` is deliberately as strict as TypeScript gets: `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`, `noPropertyAccessFromIndexSignature`, `erasableSyntaxOnly` (no enums, namespaces or constructor parameter properties), `verbatimModuleSyntax` (use `import type`), and no unused locals or params. Fix the code instead of loosening a flag or casting around it.
 
