@@ -12,3 +12,4 @@ minimumReleaseAgeExclude:
 permissions:
   '@cloudflare/workers-oauth-provider':
     skills: false
+engineStrict: true

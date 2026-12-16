@@ -16,7 +16,7 @@ Oura's API & MCP Agreement (since June 2026, §4(d)) only lets LLMs access Oura 
 
 ## Commands
 
-Node 26 (`.nvmrc`) and pnpm 12 (pinned via `packageManager`, use corepack or install that version). The repo is a pnpm workspace with `server` as its only package; the lockfile is at the root.
+Node 26.15.0 (`.nvmrc`, enforced by `engines` + `engineStrict`) and pnpm 12 (pinned via `packageManager`, use corepack or install that version). The repo is a pnpm workspace with `server` as its only package; the lockfile is at the root.
 
 ```bash
 pnpm install                       # from the repo root
