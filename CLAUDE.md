@@ -9,11 +9,17 @@ A personal trainer agent: Claude plans workouts from Jefit (training history), O
 Two parts:
 
 - `skills/spot-coach/SKILL.md`: the coaching logic as a Claude skill. It's prose, not code, and decides how readiness maps to a `push` / `normal` / `easy` / `rest` call.
-- `server/`: a remote MCP server on Cloudflare Workers (TypeScript). Currently a skeleton: GitHub-allowlisted OAuth and one `whoami` tool. What Spot stores (goals, decisions, coaching log) is still being designed; until then that context lives in the Claude project.
+- `server/`: a remote MCP server on Cloudflare Workers (TypeScript). Currently a skeleton: GitHub-allowlisted OAuth and one `whoami` tool. Next it ingests Oura (webhooks + D1) and serves it to Claude; coaching memory (goals, decisions, log) comes after, and until then lives in the Claude project.
 
-## Hard constraint: never call the Oura API
+## Oura data rules
 
-Oura's API & MCP Agreement (since June 2026, §4(d)) only lets LLMs access Oura data through **Oura's own MCP server**. Spot must not proxy, fetch or store Oura data. Claude reads Oura directly from Oura's MCP, and nothing Spot stores may contain raw Oura metrics. Jefit is also read by Claude directly through Jefit's MCP. Spot is a coach layer, not a data proxy. See `docs/architecture.md`.
+Spot calls the Oura API directly (Onni's call, 2026-12-17), even though Oura's API & MCP Agreement §4(d) only allows LLM access through Oura's own MCP. That's accepted for a single-user personal deployment; don't build anything that serves other people's Oura data. The ingestion design is in `docs/architecture.md` and not built yet. Rules for when it is:
+
+- Webhooks are the feed. Oura API calls happen only in webhook processing, the daily cron and the one-off backfill, never inside an MCP tool handler. Tools read D1.
+- On `429`, record `Retry-After` and stop; the cron retries. No retry loops.
+- Oura tokens live in D1 (refresh tokens are single-use, KV's eventual consistency would replay a spent one), AES-GCM encrypted with `OURA_TOKEN_KEY`, rotated with a compare-and-swap on `version`.
+- Never log Oura payloads or tokens, and never put Oura data in KV.
+- Jefit is still read by Claude directly through Jefit's MCP; Spot doesn't proxy it.
 
 ## Commands
 
@@ -77,4 +83,4 @@ Jefit weights are always pounds. On a Jefit Adaptive Plan, don't hand-write delo
 
 ## Roadmap context
 
-The roadmap (in `docs/architecture.md`) runs in three phases. Phase 0 is the skill alone. Phase 1 is this MCP server. Phase 2 adds D1 history, a cron daily brief, and later Claude Managed Agents and turbopuffer. Stay on free tiers.
+The roadmap (in `docs/architecture.md`): Phase 0 is the skill alone. Phase 1 is this MCP skeleton. Phase 2 is Oura ingestion (D1, webhooks, daily cron, read-only Oura tools). Phase 3 is coaching memory, a cron daily brief, and later Claude Managed Agents and turbopuffer. Stay on free tiers.

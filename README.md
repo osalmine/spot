@@ -4,16 +4,16 @@ Spot is a personal trainer agent. Claude plans your workouts from your training 
 
 It has two parts:
 
-- **[`skills/spot-coach`](skills/spot-coach/SKILL.md):** the coaching logic as a Claude skill. Works on its own with the Jefit and Oura MCP servers connected.
+- **[`skills/spot-coach`](skills/spot-coach/SKILL.md):** the coaching logic as a Claude skill. Works with just the Jefit MCP connected; reads Oura through Spot once that's built.
 - **[`server/`](server/):** the Spot MCP server on Cloudflare Workers, behind a GitHub sign-in that only you can pass. It's a skeleton for now (one `whoami` tool); what it stores is still being designed.
 
-Spot never touches Oura's API: Oura's terms only allow AI access through Oura's own MCP server. See [docs/architecture.md](docs/architecture.md).
+Spot will pull Oura data itself (webhooks into D1) and serve it to Claude. Heads up: Oura's API terms only allow AI access through Oura's own MCP server, so this is meant for your own single-user deployment, at your own risk. See [docs/architecture.md](docs/architecture.md).
 
 ## Setup
 
-### 1. Connect Jefit and Oura to Claude
+### 1. Connect Jefit to Claude
 
-Add both as connectors in Claude. Jefit has an official MCP server; for Oura, use Oura's official MCP server.
+Add Jefit as a connector in Claude (it has an official MCP server). Until Spot's Oura ingestion lands, the skill asks how you feel instead of reading Oura.
 
 ### 2. Install the skill
 
