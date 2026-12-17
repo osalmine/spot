@@ -1,0 +1,21 @@
+{
+  "name": "spot",
+  "private": true,
+  "scripts": {
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint",
+    "test": "pnpm -r test",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
+    "check": "pnpm fmt:check && pnpm lint && pnpm typecheck && pnpm test",
+    "prepare": "lefthook install"
+  },
+  "devDependencies": {
+    "lefthook": "2.3.3",
+    "oxfmt": "0.83.0"
+  },
+  "engines": {
+    "node": "26.15.0"
+  },
+  "packageManager": "pnpm@12.29.0"
+}

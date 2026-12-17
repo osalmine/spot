@@ -1,0 +1,13 @@
+packages:
+  - server
+allowBuilds:
+  core-js-pure: false
+  esbuild: true
+  workerd: true
+permissions:
+  "@cloudflare/workers-oauth-provider":
+    skills: false
+  lefthook:
+    build: false
+engineStrict: true
+saveExact: true

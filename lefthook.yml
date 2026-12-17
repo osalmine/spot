@@ -1,0 +1,24 @@
+pre-commit:
+  parallel: true
+  jobs:
+    - name: format
+      glob: "*.{ts,mts,js,mjs,json,jsonc,md,yml,yaml}"
+      run: pnpm exec oxfmt --no-error-on-unmatched-pattern {staged_files}
+      stage_fixed: true
+    - name: lint
+      run: pnpm lint
+    - name: typecheck
+      run: pnpm typecheck
+    - name: test
+      run: pnpm test
+    - name: lockfile in sync
+      glob: "{package.json,server/package.json,pnpm-workspace.yaml,pnpm-lock.yaml}"
+      run: pnpm install --frozen-lockfile --offline
+    - name: worker types in sync
+      glob: "server/wrangler.jsonc"
+      run: pnpm -C server cf-typegen && git diff --exit-code -- server/worker-configuration.d.ts
+
+pre-push:
+  jobs:
+    - name: full check
+      run: pnpm check
